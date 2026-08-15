@@ -1,55 +1,81 @@
-﻿# 🚀 欢迎使用 Navelix 官方 Wiki 知识库
+# 🚀 欢迎使用 Navelix 官方 Wiki 知识库
 
-> **Navelix (Personal Digital Hub)** 是一款集成了 **AI 智能中枢、多用户协同工作空间、交互式甘特图、日历日程规划、全站链接健康巡检与商汤大模型监控** 的现代化个人/团队数字导航与效率大盘。
-
----
-
-## 🌟 核心特性总览 (Key Features)
-
-- **🤖 AI 智能工作流与项目拆解**：
-  - 支持将复杂项目一键拆解为里程碑任务、工期偏移并自动匹配指派系统团队成员；
-  - 自动注入全局实时书签、项目与日程上下文的 AI 智能对话助手。
-- **👥 多用户协同与团队分工**：
-  - 任务责任人指派、团队成员实时同步、多用户角色权限管理。
-- **📊 交互式甘特图与四维项目大盘**：
-  - 21 天甘特图时间轴、**🟢进度 / 🟢任务 / 🟡风险 / ⏱️最近更新** 四维健康度指标。
-- **📅 日历日程与智能顺延**：
-  - 本地时区精准对齐、逾期任务一键/定时自动顺延 (Rollover)、RFC 5545 iCalendar 标准外部日历订阅（Apple / Google / Outlook）。
-- **🌐 跨设备云端全量同步**：
-  - 35+ 项系统配置、个性化主题、壁纸、搜索引擎与账号凭据毫秒级持久化云漫游。
-- **🔒 企业级安全与开放 API**：
-  - SHA-256 个人 Access Token 鉴权、SSRF 防护、CSRF 校验、全量 SQLite 物理快照与 JSON 备份。
+> **Navelix (Personal Digital Hub)** 是一款专为极客、开发者、独立创作者与敏捷团队打造的**现代化全功能个人数字工作空间与数字导航系统**。
+> 它融合了 **AI 智能项目拆解、多用户协同工作空间、交互式甘特图、日历日程规划、全站链接健康巡检与商汤大模型监控**，提供极致流畅的一站式工作流体验。
 
 ---
 
-## 📚 快速文档导航 (Documentation Hub)
+## 🗺️ 核心功能模块总览 (Modules Architecture)
 
-| 文档名称 | 描述说明 | 链接入口 |
+```mermaid
+graph TD
+    Navelix[Navelix 个人数字工作空间]
+    
+    Navelix --> Mod1[🔖 智能导航与资产管理]
+    Navelix --> Mod2[📊 项目看板与交互式甘特图]
+    Navelix --> Mod3[📅 日历日程与团队协同待办]
+    Navelix --> Mod4[🤖 AI 智能中枢与大模型监控]
+    Navelix --> Mod5[🌐 跨设备云漫游与 OpenAPI 开放生态]
+    Navelix --> Mod6[🛡️ 企业级多层安全防御体系]
+
+    Mod1 --> F1[无限层级分类 / 色彩图标系统]
+    Mod1 --> F2[书签 HTML / JSON 导入导出]
+    Mod1 --> F3[全站链接在线健康自动巡检]
+
+    Mod2 --> F4[四维指标: 进度/任务/风险/更新]
+    Mod2 --> F5[21天交互式甘特图时间轴]
+    Mod2 --> F6[原子化里程碑动作清单编辑]
+
+    Mod3 --> F7[本地时区对齐与跳日防御]
+    Mod3 --> F8[逾期任务一键/定时智能顺延 Rollover]
+    Mod3 --> F9[Apple / Google / Outlook 日历标准订阅]
+
+    Mod4 --> F10[AI 复杂项目一键拆解与分工指派]
+    Mod4 --> F11[AI 每日日程规划建议]
+    Mod4 --> F12[全工作区上下文智能助理问答]
+    Mod4 --> F13[商汤 SenseNova 5h 窗口实时用量监控]
+
+    Mod5 --> F14[35+ 项偏好设置毫秒级中心化持久化]
+    Mod5 --> F15[iOS 快捷指令 / NAS 脚本 / Webhook 集成]
+    Mod5 --> F16[SHA-256 个人 Access Token 鉴权]
+
+    Mod6 --> F17[CSRF 校验 / SSRF 私有网段隔离]
+    Mod6 --> F18[防爆破限流 / 存储型 XSS 过滤]
+    Mod6 --> F19[SQLite 物理快照在线热备 VACUUM INTO]
+```
+
+---
+
+## 📚 知识库文档导航 (Documentation Hub)
+
+为了帮助您快速熟悉并深度使用 Navelix，Wiki 知识库分为以下专题章节：
+
+| 文档章节 | 核心内容介绍 | 快速直达 |
 | :--- | :--- | :---: |
-| **🔌 REST API 开放接口规范** | 涵盖待办、日历、项目、AI 拆解、通知 Webhook 等全量 API 及 iOS 快捷指令、CI 流水线实战案例 | [[查看文档|REST-API-开放接口文档]] |
-| **💻 GitHub 项目主页** | 查看项目源码、Release 发布版本、Docker 部署配置与贡献指南 | [前往仓库](https://github.com/timorpic/Navelix) |
+| **🚀 [快速入门指南]** | Docker 一键部署、Node.js 源码部署、环境变量配置与首次初始化 | [[查看指南|Quick-Start-快速入门]] |
+| **📖 [功能使用全手册]** | 书签管理、甘特图大盘、日历日程、AI 拆解、外观定制与商汤监控实战 | [[查看手册|User-Guide-功能使用指南]] |
+| **🏗️ [系统架构与技术选型]** | Next.js 16、React 19、SQLite WAL 架构设计与数据库版本迁移体系 | [[查看架构|Architecture-系统架构与技术选型]] |
+| **🛡️ [安全机制与运维规范]** | RBAC 权限、CSRF、SSRF、限流防爆破、数据库物理快照与热备规范 | [[查看规范|Security-安全机制与运维规范]] |
+| **🔌 [REST API 开放接口规范]** | 全量 OpenAPI 规范、Token 鉴权、日历订阅及 iOS 快捷指令/CI 自动化案例 | [[查看接口|REST-API-开放接口文档]] |
+| **❓ [常见问题与故障排查]** | 部署运维、时区日历、商汤监控、备份恢复等高频疑难解答 | [[查看 FAQ|FAQ-常见问题与故障排查]] |
 
 ---
 
-## ⚡ 快速接入示例 (Quick Integration)
+## ⚡ 30 秒极速体验 (Quick Launch)
 
-### 1. 发送消息通知到 Navelix
-`ash
-curl -X POST https://your-navelix-domain.com/api/notifications \
-  -H  Authorization: Bearer nvx_live_YOUR_TOKEN \
-  -H Content-Type: application/json \
-  -d '{
-    title: 🎉 欢迎使用 Navelix OpenAPI,
-    content: 通过开放接口轻松集成自动化工作流！,
-    source: api_test
-  }'
-`
+使用 Docker 仅需一行命令即可完成部署启动：
 
-### 2. Apple Calendar 外部日历订阅
-在 iPhone / Mac 日历中添加日历订阅：
-`	ext
-webcal://your-navelix-domain.com/api/calendar/export?token=nvx_live_YOUR_TOKEN
-`
+```bash
+docker run -d \
+  --name navelix \
+  -p 3000:3000 \
+  -v $(pwd)/data:/app/data \
+  -e NAVELIX_ADMIN_PASSWORD=your_strong_password \
+  --restart unless-stopped \
+  ghcr.io/timorpic/navelix:latest
+```
+
+启动完成后在浏览器访问 `http://localhost:3000` 即可登录并开启您的专属数字工作空间！
 
 ---
 
