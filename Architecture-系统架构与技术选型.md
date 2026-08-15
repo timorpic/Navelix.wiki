@@ -23,7 +23,7 @@
 graph TD
     Client[客户端渲染层 (Desktop PC / iPad / iPhone / 外部脚本)]
     
-    subgraph AppRouter[Next.js 16 App Router]
+    subgraph AppRouter[Next.js 16 App Router - 默认端口 3721]
         Page[页面路由 (/) (/admin) (/login) (/register)]
         APIRoute[RESTful API 路由 (/api/*)]
         Middleware[Proxy / Auth 拦截与 CSRF / 速率限制]

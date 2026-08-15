@@ -52,7 +52,7 @@ graph TD
 
 | 文档章节 | 核心内容介绍 | 快速直达 |
 | :--- | :--- | :---: |
-| **🚀 [快速入门指南]** | Docker 一键部署、Node.js 源码部署、环境变量配置与首次初始化 | [[查看指南|Quick-Start-快速入门]] |
+| **🚀 [快速入门指南]** | Docker / Compose 一键部署 (默认 3721 端口)、Node.js 源码部署与首次初始化 | [[查看指南|Quick-Start-快速入门]] |
 | **📖 [功能使用全手册]** | 书签管理、甘特图大盘、日历日程、AI 拆解、外观定制与商汤监控实战 | [[查看手册|User-Guide-功能使用指南]] |
 | **🏗️ [系统架构与技术选型]** | Next.js 16、React 19、SQLite WAL 架构设计与数据库版本迁移体系 | [[查看架构|Architecture-系统架构与技术选型]] |
 | **🛡️ [安全机制与运维规范]** | RBAC 权限、CSRF、SSRF、限流防爆破、数据库物理快照与热备规范 | [[查看规范|Security-安全机制与运维规范]] |
@@ -63,19 +63,20 @@ graph TD
 
 ## ⚡ 30 秒极速体验 (Quick Launch)
 
-使用 Docker 仅需一行命令即可完成部署启动：
+使用 Docker 仅需一行命令即可完成部署启动（项目默认标准端口为 **`3721`**）：
 
 ```bash
 docker run -d \
   --name navelix \
-  -p 3000:3000 \
+  -p 3721:3721 \
   -v $(pwd)/data:/app/data \
   -e NAVELIX_ADMIN_PASSWORD=your_strong_password \
+  -e TZ=Asia/Shanghai \
   --restart unless-stopped \
-  ghcr.io/timorpic/navelix:latest
+  timorpic/navelix:latest
 ```
 
-启动完成后在浏览器访问 `http://localhost:3000` 即可登录并开启您的专属数字工作空间！
+启动完成后在浏览器访问 `http://localhost:3721` 即可登录并开启您的专属数字工作空间！
 
 ---
 
