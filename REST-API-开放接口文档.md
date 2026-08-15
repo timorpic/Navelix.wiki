@@ -411,4 +411,4 @@ Content-Type: application/json
 
 ---
 
-*文档版本: 1.0.5 | Navelix Core | 遵循 MIT 开源协议*
+*文档版本: 1.0.6 | Navelix Core | 遵循 MIT 开源协议*
