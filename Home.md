@@ -9,39 +9,39 @@
 
 ```mermaid
 graph TD
-    Navelix[Navelix 个人数字工作空间]
+    Navelix["Navelix 个人数字工作空间"]
     
-    Navelix --> Mod1[🔖 智能导航与资产管理]
-    Navelix --> Mod2[📊 项目看板与交互式甘特图]
-    Navelix --> Mod3[📅 日历日程与团队协同待办]
-    Navelix --> Mod4[🤖 AI 智能中枢与大模型监控]
-    Navelix --> Mod5[🌐 跨设备云漫游与 OpenAPI 开放生态]
-    Navelix --> Mod6[🛡️ 企业级多层安全防御体系]
+    Navelix --> Mod1["🔖 智能导航与资产管理"]
+    Navelix --> Mod2["📊 项目看板与交互式甘特图"]
+    Navelix --> Mod3["📅 日历日程与团队协同待办"]
+    Navelix --> Mod4["🤖 AI 智能中枢与大模型监控"]
+    Navelix --> Mod5["🌐 跨设备云漫游与 OpenAPI 开放生态"]
+    Navelix --> Mod6["🛡️ 企业级多层安全防御体系"]
 
-    Mod1 --> F1[无限层级分类 / 色彩图标系统]
-    Mod1 --> F2[书签 HTML / JSON 导入导出]
-    Mod1 --> F3[全站链接在线健康自动巡检]
+    Mod1 --> F1["无限层级分类 / 色彩图标系统"]
+    Mod1 --> F2["书签 HTML / JSON 导入导出"]
+    Mod1 --> F3["全站链接在线健康自动巡检"]
 
-    Mod2 --> F4[四维指标: 进度/任务/风险/更新]
-    Mod2 --> F5[21天交互式甘特图时间轴]
-    Mod2 --> F6[原子化里程碑动作清单编辑]
+    Mod2 --> F4["四维指标: 进度 / 任务 / 风险 / 更新"]
+    Mod2 --> F5["21天交互式甘特图时间轴"]
+    Mod2 --> F6["原子化里程碑动作清单编辑"]
 
-    Mod3 --> F7[本地时区对齐与跳日防御]
-    Mod3 --> F8[逾期任务一键/定时智能顺延 Rollover]
-    Mod3 --> F9[Apple / Google / Outlook 日历标准订阅]
+    Mod3 --> F7["本地时区对齐与跳日防御"]
+    Mod3 --> F8["逾期任务一键/定时智能顺延 Rollover"]
+    Mod3 --> F9["Apple / Google / Outlook 日历标准订阅"]
 
-    Mod4 --> F10[AI 复杂项目一键拆解与分工指派]
-    Mod4 --> F11[AI 每日日程规划建议]
-    Mod4 --> F12[全工作区上下文智能助理问答]
-    Mod4 --> F13[商汤 SenseNova 5h 窗口实时用量监控]
+    Mod4 --> F10["AI 复杂项目一键拆解与分工指派"]
+    Mod4 --> F11["AI 每日日程规划建议"]
+    Mod4 --> F12["全工作区上下文智能助理问答"]
+    Mod4 --> F13["商汤 SenseNova 5h 窗口实时用量监控"]
 
-    Mod5 --> F14[35+ 项偏好设置毫秒级中心化持久化]
-    Mod5 --> F15[iOS 快捷指令 / NAS 脚本 / Webhook 集成]
-    Mod5 --> F16[SHA-256 个人 Access Token 鉴权]
+    Mod5 --> F14["35+ 项偏好设置毫秒级中心化持久化"]
+    Mod5 --> F15["iOS 快捷指令 / NAS 脚本 / Webhook 集成"]
+    Mod5 --> F16["SHA-256 个人 Access Token 鉴权"]
 
-    Mod6 --> F17[CSRF 校验 / SSRF 私有网段隔离]
-    Mod6 --> F18[防爆破限流 / 存储型 XSS 过滤]
-    Mod6 --> F19[SQLite 物理快照在线热备 VACUUM INTO]
+    Mod6 --> F17["CSRF 校验 / SSRF 私有网段隔离"]
+    Mod6 --> F18["防爆破限流 / 存储型 XSS 过滤"]
+    Mod6 --> F19["SQLite 物理快照在线热备 VACUUM INTO"]
 ```
 
 ---

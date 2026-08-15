@@ -21,27 +21,27 @@
 
 ```mermaid
 graph TD
-    Client[客户端渲染层 (Desktop PC / iPad / iPhone / 外部脚本)]
+    Client["客户端渲染层 (Desktop PC / iPad / iPhone / 外部脚本)"]
     
-    subgraph AppRouter[Next.js 16 App Router - 默认端口 3721]
-        Page[页面路由 (/) (/admin) (/login) (/register)]
-        APIRoute[RESTful API 路由 (/api/*)]
-        Middleware[Proxy / Auth 拦截与 CSRF / 速率限制]
+    subgraph AppRouter["Next.js 16 App Router - 默认端口 3721"]
+        Page["页面路由 (/) (/admin) (/login) (/register)"]
+        APIRoute["RESTful API 路由 (/api/*)"]
+        Middleware["Proxy / Auth 拦截与 CSRF / 速率限制"]
     end
 
-    subgraph CoreService[核心业务服务层]
-        AuthModule[认证鉴权 (Session + Bearer Token)]
-        UserDataModule[全量用户数据与偏好漫游]
-        ProjectModule[项目四维看板与甘特图计算]
-        TodoModule[日历日程与 Rollover 顺延]
-        AIModule[大模型接入 & SenseNova PKCE 引擎]
-        BackupModule[SQLite VACUUM INTO 备份引擎]
+    subgraph CoreService["核心业务服务层"]
+        AuthModule["认证鉴权 (Session + Bearer Token)"]
+        UserDataModule["全量用户数据与偏好漫游"]
+        ProjectModule["项目四维看板与甘特图计算"]
+        TodoModule["日历日程与 Rollover 顺延"]
+        AIModule["大模型接入 & SenseNova PKCE 引擎"]
+        BackupModule["SQLite VACUUM INTO 备份引擎"]
     end
 
-    subgraph Storage[存储与持久化层]
-        SQLite[(SQLite3 nexus.db - WAL 模式)]
-        WALLog[nexus.db-wal 预写日志]
-        BackupFiles[data/backups/*.db 物理快照]
+    subgraph Storage["存储与持久化层"]
+        SQLite[("SQLite3 nexus.db - WAL 模式")]
+        WALLog["nexus.db-wal 预写日志"]
+        BackupFiles["data/backups/*.db 物理快照"]
     end
 
     Client --> Middleware

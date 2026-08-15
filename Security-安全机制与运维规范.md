@@ -8,12 +8,12 @@
 
 ```mermaid
 graph LR
-    Req[客户端请求] --> L1[第一道防线: 速率限制与客户端 IP 防爆破]
-    L1 --> L2[第二道防线: CSRF 与 SameSite Cookie 校验]
-    L2 --> L3[第三道防线: RBAC 角色与 Session/Bearer Token 鉴权]
-    L3 --> L4[第四道防线: SSRF 私有 IP 隔离与协议白名单]
-    L4 --> L5[第五道防线: 存储型 XSS 过滤与管理员特权门禁]
-    L5 --> Server[业务逻辑与数据库执行]
+    Req["客户端请求"] --> L1["第一道防线: 速率限制与客户端 IP 防爆破"]
+    L1 --> L2["第二道防线: CSRF 与 SameSite Cookie 校验"]
+    L2 --> L3["第三道防线: RBAC 角色与 Session/Bearer Token 鉴权"]
+    L3 --> L4["第四道防线: SSRF 私有 IP 隔离与协议白名单"]
+    L4 --> L5["第五道防线: 存储型 XSS 过滤与管理员特权门禁"]
+    L5 --> Server["业务逻辑与数据库执行"]
 ```
 
 ---
