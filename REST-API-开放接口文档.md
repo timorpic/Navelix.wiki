@@ -11,7 +11,7 @@
 - [2. 🔑 密钥管理接口 (API Tokens Management)](#2--密钥管理接口-api-tokens-management)
 - [3. 📅 日历日程、待办清单与自动顺延 (Todos & Schedules API)](#3--日历日程待办清单与自动顺延-todos--schedules-api)
   - [3.1 获取待办事项列表](#31-获取待办事项列表)
-  - [3.2 创建新待办事项 (支持指派团队负责人)](#32-创建新待办事项-支持指派团队负责人)
+  - [3.2 创建新待办事项 (支持指派责任人)](#32-创建新待办事项-支持指派责任人)
   - [3.3 更新待办状态与信息](#33-更新待办状态与信息)
   - [3.4 删除待办事项](#34-删除待办事项)
   - [3.5 逾期待办一键/定时顺延 (Rollover API)](#35-逾期待办一键定时顺延-rollover-api)
@@ -22,10 +22,10 @@
   - [4.3 更新项目信息与里程碑清单](#43-更新项目信息与里程碑清单)
   - [4.4 删除项目](#44-删除项目)
 - [5. 🤖 AI 智能中枢与拆解服务 (AI Engine API)](#5--ai-智能中枢与拆解服务-ai-engine-api)
-  - [5.1 AI 项目拆解与多用户智能指派](#51-ai-项目拆解与多用户智能指派)
+  - [5.1 AI 项目拆解与成员智能指派](#51-ai-项目拆解与成员智能指派)
   - [5.2 AI 智能每日日程规划与建议](#52-ai-智能每日日程规划与建议)
   - [5.3 AI 智能对话 (携带工作空间全量实时数据)](#53-ai-智能对话-携带工作空间全量实时数据)
-- [6. 👥 团队成员与工作空间 (Workspace Members API)](#6--团队成员与工作空间-workspace-members-api)
+- [6. 👥 成员与工作空间 (Workspace Members API)](#6--成员与工作空间-workspace-members-api)
 - [7. 🔔 消息通知与活动推送 (Notifications API)](#7--消息通知与活动推送-notifications-api)
   - [7.1 推送新通知 (支持声明来源)](#71-推送新通知-支持声明来源)
   - [7.2 获取通知列表](#72-获取通知列表)
@@ -122,7 +122,7 @@ Content-Type: application/json
 }
 ```
 
-### 3.2 创建新待办事项 (支持指派团队负责人)
+### 3.2 创建新待办事项 (支持指派负责人)
 - **请求方式**: `POST /api/todos`
 - **请求头**: `Authorization: Bearer nvx_live_YOUR_TOKEN`
 - **请求体**:
@@ -237,8 +237,8 @@ Content-Type: application/json
 
 ## 5. 🤖 AI 智能中枢与拆解服务 (AI Engine API)
 
-### 5.1 AI 项目拆解与多用户智能指派
-基于大模型与实时团队人员名单，将复杂项目自动拆解为具体可执行的任务、截止时间与责任人。
+### 5.1 AI 项目拆解与智能指派
+基于大模型与当前工作区成员名单，将复杂项目自动拆解为具体可执行的任务、截止时间与责任人。
 - **请求方式**: `POST /api/ai/project-breakdown`
 - **请求体**:
 | 字段 | 类型 | 必填 | 说明 |
@@ -291,9 +291,9 @@ Content-Type: application/json
 
 ---
 
-## 6. 👥 团队成员与工作空间 (Workspace Members API)
+## 6. 👤 工作区成员 (Workspace Members API)
 
-### 6.1 获取当前系统团队成员列表
+### 6.1 获取当前工作区成员列表
 用于在任务指派、AI 拆解或外部系统录入时拉取用户列表。
 - **请求方式**: `GET /api/user/members`
 - **请求头**: `Authorization: Bearer nvx_live_YOUR_TOKEN`
@@ -332,8 +332,8 @@ Content-Type: application/json
 - **请求方式**: `GET /api/notifications`
 
 ### 7.3 标记通知已读 / 全部已读
-- **请求方式**: `PATCH /api/notifications/read`
-- **请求体**: `{ "all": true }` 或 `{ "id": "notif_123" }`
+- **请求方式**: `POST /api/notifications/read`
+- **请求体**: `{ "all": true }` 或 `{ "id": "notif_123" }`（当前实现为全部标记已读，无需请求体）
 
 ### 7.4 删除通知
 - **请求方式**: `DELETE /api/notifications/{id}`
@@ -344,7 +344,7 @@ Content-Type: application/json
 
 ### 8.1 获取全量工作台数据与偏好配置
 - **请求方式**: `GET /api/user/data`
-- **响应内容**: 包含 `categories`、`links`、`projects` 以及全量 `config`（包含主题、壁纸、搜索引擎、商汤状态等跨端偏好）。
+- **响应内容**: 包含 `categories`、`links`、`projects` 以及全量 `config`（包含主题、壁纸、搜索引擎、模型账号等跨端偏好）。
 
 ### 8.2 批量保存或更新工作台数据
 - **请求方式**: `POST /api/user/data`
@@ -411,4 +411,4 @@ Content-Type: application/json
 
 ---
 
-*文档版本: 1.0.6 | Navelix Core | 遵循 MIT 开源协议*
+*文档版本: 1.0.6 | Navelix 遵循**自定义许可证**（详见 [LICENSE](https://github.com/timorpic/Navelix/blob/main/LICENSE)）*
