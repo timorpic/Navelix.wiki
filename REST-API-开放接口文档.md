@@ -427,7 +427,7 @@ Content-Type: application/json
 
 ### 8.1 获取全量工作台数据与偏好配置
 - **请求方式**: `GET /api/user/data`
-- **响应内容**: 顶层包含 **5 个键** —— `categories`、`links`、`projects`、**`todos`** 以及全量 `config`（主题、壁纸、搜索引擎、模型账号等跨端偏好）。
+- **响应内容**: 顶层包含 **5 个键** —— `categories`、`links`、`projects`、**`todos`** 以及全量 `config`（主题、壁纸、界面语言等跨端偏好）。
 
 > 注意包含 `todos`：按早期版本文档实现的脚本会漏掉待办数据。
 
@@ -535,9 +535,8 @@ Content-Type: application/json
 | `GET` | `/api/healthz` | **完全公开、无需鉴权**：返回迁移版本、守护进程状态与 SQLite 数据库 / WAL 文件大小 |
 | `GET` | `/api/update-check` | 版本更新检测 |
 | `GET` | `/api/weather` | 天气数据 |
-| `GET` | `/api/favicon` | 站点图标抓取 |
+| `GET` | `/api/favicon` | 登录后传入 `?url=` 抓取网站或图片图标，返回 `{ dataUrl, iconUrl }`；优先解析站点声明，再尝试根图标和公开图标服务，忽略非图片响应，全部失败返回 502 |
 | `GET` | `/api/realtime` | SSE 实时事件流 |
-| `POST` | `/api/analytics/track` | 埋点上报 `{ event, meta }` |
 | `GET` | `/api/link-status` | 站点连通性与网络延迟探测（**Pro 专享**，需官方 EE 驱动；单次最多 25 个 URL） |
 
 ### 10.5 账号与会话
@@ -550,10 +549,43 @@ Content-Type: application/json
 | `POST` | `/api/auth/logout` | 登出 |
 | `POST` | `/api/auth/login` · `/api/auth/register` | 公开端点；登录带**防爆破限流** |
 
-### 10.6 管理端与账号监控
-- `POST`/`GET`/`PATCH` `/api/admin/*` —— 系统设置、用户管理、备份、存储、许可证、遥测配置等，全部要求 `role === "admin"`。
-- `/api/monitor/*` —— 反重力 / Codex 等模型账号的额度监控与 OAuth 授权流程（`oauth/start`、`oauth/callback`、`oauth/status`、`disconnect`、`refresh`、`accounts`）。
+### 10.6 管理端
+- `POST`/`GET`/`PATCH` `/api/admin/*` —— 系统设置、用户管理、备份、存储、许可证等，要求 `role === "admin"`（旧 `/api/admin/telegram` 为个人通知接口的兼容别名，仅操作当前登录账号）。
 
 ---
 
 *文档版本: 2.0 · 对应 Navelix v2.9.5 | Navelix 遵循**自定义许可证**（详见 [LICENSE](https://github.com/timorpic/Navelix/blob/main/LICENSE)）*
+
+
+### 配置作用域与个人通知（Schema v16／v17）
+
+- `GET /api/admin/settings`：管理员读取系统配置，只返回密钥已配置标记。
+- `PATCH /api/admin/settings`：管理员提交 camelCase 字段的局部更新，例如 `{ "weatherEnabled": true }`；未知字段、错误类型、非系统字段及未授权 Pro 设置返回 400。`aiApiKey` / `weatherApiKey` 留空保持不变，传 `null` 明确清除。
+- `GET /api/user/telegram`：读取当前账号通知状态与 Chat ID，不返回 Bot Token。
+- `PUT /api/user/telegram`：局部更新 `botToken`、`chatId`、`enabled`、`notifyTodo`、`notifyAssignment`、`notifyDataTransfer`、`notifyBackup`、`notifySystem`；`clearBotToken: true` 清除密钥。普通用户不能开启全站备份／系统异常订阅。
+- `POST /api/user/telegram`：向当前账号保存的渠道发送测试消息。
+- `POST /api/user/telegram/data-transfer`：仅接受 `{ "action": "export" }`，通知当前账号个人 JSON 导出文件已生成；不接受收件人、消息正文或渠道参数，需登录与 CSRF 校验。
+- `POST /api/user/data` 可附带 `dataTransferAction: "import"`，只在数据事务成功提交后按当前用户的个人数据订阅推送；常规自动保存不附带此字段。个人任务提醒由服务端后台每分钟检查，待办／日历共用 `notifyTodo`，不提供任意消息广播接口。
+
+写请求保留 CSRF / Origin 校验；用户 ID 从登录会话取得，不接受指定其他账号。个人 JSON 格式为 `3.0-personal`，仅包含个人数据和偏好，旧 JSON 导入也不会修改系统设置。
+
+### 账号启停（Schema v18）
+
+`GET /api/admin/users` 的账号项包含布尔字段 `disabled`。管理员通过 `PATCH /api/admin/users` 提交 `{ "id": "目标账号ID", "disabled": true }` 停用，`false` 启用；仍需登录管理员和 CSRF 校验，非布尔值返回 400。停用与会话、API Token 撤销在同一事务完成；账号及业务数据保留。禁止停用当前管理员或使最后一个可用管理员失效，启用不会恢复旧会话或密钥。登录已停用账号且密码正确时返回 403，错误密码仍返回统一 401；已有失效会话和密钥访问受保护接口按未登录处理。
+
+### EE 驱动状态
+
+管理员 `GET /api/admin/license` 在原有 `isEE`、`isPro`、`isDockerBuild` 外返回 `eeDriverStatus`：`state` 为 `loaded`／`partial`／`missing`／`failed`／`unknown`，`storageRegistered` 和 `probeRegistered` 为布尔值，`failure` 为 `null` 或固定分类 `incompatible-runtime`／`loader-unavailable`／`load-error`。`isEE` 仍表示存储和探针都已注册，与许可证无关；具体错误详情看服务启动日志。未登录或非管理员访问返回 403。
+
+
+## 界面语言偏好
+
+`POST /api/user/locale`，JSON 请求体：
+
+```json
+{ "language": "en" }
+```
+
+只接受 `zh-CN`、`en`，成功返回 `{ "language": "en" }` 并设置语言 Cookie。登录时同步保存当前账号的个人配置；未登录时仅保存当前浏览器的语言。写请求仍需通过 Origin / CSRF 校验，不接受指定其他用户 ID。非法语言返回 HTTP 400，`code` 为 `INVALID_LOCALE`。
+
+登录用户请求按账号语言返回展示文案，访客依次使用语言 Cookie、Accept-Language 和中文默认值。业务错误响应保留原有 `error`，新增 `message`（本地化展示文案）与 `code`（错误标识）；前端可优先展示 `message`，兼容仍仅提供 `error` 的代理／协议错误响应。不要依赖翻译后的文案判断业务分支。用户创建的任务、项目、笔记与名称保持原文。
