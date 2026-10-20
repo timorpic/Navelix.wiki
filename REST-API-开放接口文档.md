@@ -11,7 +11,7 @@
 - [2. 🔑 密钥管理接口 (API Tokens Management)](#2--密钥管理接口-api-tokens-management)
 - [3. 📅 日历日程、待办清单与自动顺延 (Todos & Schedules API)](#3--日历日程待办清单与自动顺延-todos--schedules-api)
   - [3.1 获取待办事项列表](#31-获取待办事项列表)
-  - [3.2 创建新待办事项 (支持指派责任人)](#32-创建新待办事项-支持指派责任人)
+  - [3.2 创建新待办事项 (支持指派负责人)](#32-创建新待办事项-支持指派负责人)
   - [3.3 更新待办状态与信息](#33-更新待办状态与信息)
   - [3.4 删除待办事项](#34-删除待办事项)
   - [3.5 逾期待办一键/定时顺延 (Rollover API)](#35-逾期待办一键定时顺延-rollover-api)
@@ -22,14 +22,14 @@
   - [4.3 更新项目信息与里程碑清单](#43-更新项目信息与里程碑清单)
   - [4.4 删除项目](#44-删除项目)
 - [5. 🤖 AI 智能中枢与拆解服务 (AI Engine API)](#5--ai-智能中枢与拆解服务-ai-engine-api)
-  - [5.1 AI 项目拆解与成员智能指派](#51-ai-项目拆解与成员智能指派)
+  - [5.1 AI 项目拆解与智能指派](#51-ai-项目拆解与智能指派)
   - [5.2 AI 智能每日日程规划与建议](#52-ai-智能每日日程规划与建议)
   - [5.3 AI 智能对话 (携带工作空间全量实时数据)](#53-ai-智能对话-携带工作空间全量实时数据)
 - [6. 👥 工作区成员 (Workspace Members API)](#6--工作区成员-workspace-members-api)
 - [7. 🔔 消息通知与活动推送 (Notifications API)](#7--消息通知与活动推送-notifications-api)
   - [7.1 推送新通知 (支持声明来源)](#71-推送新通知-支持声明来源)
   - [7.2 获取通知列表](#72-获取通知列表)
-  - [7.3 标记通知已读 / 全部已读](#73-标记通知已读--全部已读)
+  - [7.3 标记通知已读](#73-标记通知已读)
   - [7.4 删除通知](#74-删除通知)
 - [8. 🔖 导航书签与全量配置 (Categories & System Config API)](#8--导航书签与全量配置-categories--system-config-api)
   - [8.1 获取全量工作台数据与偏好配置](#81-获取全量工作台数据与偏好配置)
@@ -123,7 +123,7 @@ Content-Type: application/json
 {
   "todos": [
     {
-      "id": "todo-1786682000000-a1b2c3",
+      "id": "todo-3f2a1c4b-8d7e-4a91-b6c2-5e8f0d3a7b14",
       "title": "完成 API 开放接口文档升级",
       "priority": "high",
       "done": false,
@@ -143,7 +143,7 @@ Content-Type: application/json
 
 > **字段说明**：
 > - `done` 为 **布尔值**（`true` / `false`），不是 0/1。
-> - `id` 形如 `todo-<时间戳>-<6位随机串>`；`dueDate` / `projectId` / `assigneeId` / `assigneeName` 在未设置时**不出现**（而非 `null`）。
+> - `id` 形如 `todo-<UUID v4>`（如 `todo-3f2a…`）；`dueDate` / `projectId` / `assigneeId` / `assigneeName` 在未设置时**不出现**（而非 `null`）。
 > - `ownerId` / `ownerName` 为待办的**创建者**；`isDelegated` 表示该条是他人指派给你的。
 > - 该接口返回的是「自己创建的 + 他人指派给自己的」**并集**，请按 `isDelegated` 区分归属。
 
@@ -168,19 +168,25 @@ Content-Type: application/json
   "assigneeName": "DevOps 运维"
 }
 ```
+- **响应**: `{ "success": true, "todo": { "id": "…" }, "revision": "…" }`。
 
 ### 3.3 更新待办状态与信息
-- **请求方式**: `PATCH /api/todos/{id}`
+- **请求方式**: `PATCH /api/todos/{id}?ownerId={任务创建者ID}`
+- `ownerId` 用于区分跨账号同 ID 待办；未指定时必须只有一个可访问目标。所有者和当前责任人可修改。
 - **请求头**: `Authorization: Bearer nvx_live_YOUR_TOKEN`
 - **请求体**: 支持更新任意字段（`done: true/false`, `title`, `priority`, `dueDate`, `assigneeId`, `assigneeName` 等）。
+- **并发控制**: 可选传入 `expectedRevision`（query 或 body），语义与项目写接口一致；成功响应包含新的 `revision`。被委托人（`ownerId` ≠ 当前登录用户）操作他人工作区待办时不做 revision 校验。
 
 ### 3.4 删除待办事项
-- **请求方式**: `DELETE /api/todos/{id}`
+- **请求方式**: `DELETE /api/todos/{id}?ownerId={任务创建者ID}`
+- 仅创建者可删除，不能通过相同 ID 删除其他用户的待办。
+- 可选传入 `expectedRevision`；成功响应包含新的 `revision`。
 
 ### 3.5 逾期待办一键/定时顺延 (Rollover API)
 将当前所有已逾期未完成的待办事项自动延期。
 - **请求方式**: `POST /api/todos/rollover`
 - **请求头**: `Authorization: Bearer nvx_live_YOUR_TOKEN`
+- **并发控制**: 可选传入 `expectedRevision`；成功响应包含新的 `revision`。
 - **请求体**:
 | 字段 | 类型 | 必填 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -193,10 +199,11 @@ Content-Type: application/json
   "success": true,
   "count": 3,
   "action": "today",
+  "revision": "…",
   "message": "已成功将 3 项过期任务一键顺延至今日！"
 }
 ```
-无逾期项时返回 `{ "success": true, "count": 0, "message": "当前没有需要顺延的过期待办事项" }` —— **该分支不含 `action` 字段**。
+无逾期项时返回 `{ "success": true, "count": 0, "revision": "…", "message": "当前没有需要顺延的过期待办事项" }` —— **该分支不含 `action` 字段**。
 
 > ⚠️ **注意**：
 > - 响应字段名是 **`count`**（不是 `updatedCount`）。
@@ -237,6 +244,8 @@ Content-Type: application/json
 
 > **说明**：`color` / `statusColor` 为十六进制色值（未设置时默认 `#00C776`）。前端「四维指标」（进度 / 任务 / 风险 / 更新）是**由前端根据待办数据本地计算的**，不来自本接口，请勿在集成时依赖该接口返回指标字段。
 
+> **项目状态规范键（自 v2.10.22 起）**：`status` 写入与返回统一使用 4 个规范键 —— `in-progress`、`research`、`maintenance`、`completed`。写入时也接受历史中文/英文变体（如「进行中」「开发中」「In progress」「已完成开发」）并归一化为规范键；无法识别的自定义值原样保留，在统计中计入 `other`。
+
 ### 4.2 创建新项目 (支持原子化里程碑待办同步)
 - **请求方式**: `POST /api/projects`
 - **请求体**:
@@ -245,7 +254,7 @@ Content-Type: application/json
   "name": "官网改版项目",
   "description": "全新 UI 与品牌升级",
   "status": "in-progress",
-  "color": "sky",
+  "color": "#0284C7",
   "todos": [
     {
       "title": "确定设计主色调与视觉风格",
@@ -262,13 +271,17 @@ Content-Type: application/json
   ]
 }
 ```
+- **响应**: `{ "success": true, "project": {...}, "revision": "…" }`。`revision` 为该用户工作区的最新版本，可直接用于下一次写操作。
 
 ### 4.3 更新项目信息与里程碑清单
 - **请求方式**: `PATCH /api/projects/{id}`
 - **说明**: 传入 `todos` 数组将以 Diff 形式原子更新该项目关联的所有里程碑待办。
+- **并发控制**: 可选传入 `expectedRevision`（query 或 body）。携带时若工作区已被其他写操作更新，返回 `409` / `WORKSPACE_CONFLICT` 且不写入；不携带时跳过校验，保持对旧版 Token 客户端的兼容。成功响应包含新的 `revision`。
 
 ### 4.4 删除项目
 - **请求方式**: `DELETE /api/projects/{id}`
+- 关联的里程碑待办在同一事务内一并删除。
+- **并发控制**: 同 4.3，成功响应包含 `revision`；冲突时返回 `409` / `WORKSPACE_CONFLICT` 且不删除。
 
 ---
 
@@ -316,6 +329,8 @@ Content-Type: application/json
 > | `smart_rules_fallback` | 已配置 Key 但模型调用失败，回落至内置引擎 |
 >
 > `tasks[]` 的字段固定为 `title` / `priority` / `dueDate` / `assigneeId` / `assigneeName`，**没有 `daysOffset`**。
+>
+> **规则拆解的匹配方式（自 v2.10.22 起）**：`smart_rules` / `smart_rules_fallback` 会按项目名中的关键词加权选择模板（部署 / 重构 / 设计 / 通用）。英文关键词按整词匹配（`UI refresh` 命中设计，`Build pipeline` 不会因含 `ui` 误命中）；中文按子串匹配；同时命中多类时取总分最高者。响应额外携带 `matchedCategory` 与 `matchedKeywords` 便于排查。
 
 ### 5.2 AI 智能每日日程规划与建议
 - **请求方式**: `POST /api/ai/daily-schedule`
@@ -355,6 +370,17 @@ Content-Type: application/json
 ```
 
 > ⚠️ **注意**：本接口的响应结构与其它 AI 接口不同 —— **直接返回 `{ "text": "..." }`，没有 `success` / `source` / `tasks` 字段**；出错时同样返回 `{ "text": "错误说明" }` 而非 `{ "error": ... }`。客户端请以 `text` 是否存在来判断成败。
+
+> **删除确认（自 v2.10.22 起）**：模型发起删除待办/项目时，响应会额外携带 `deletions` 数组，需要用户在界面上显式确认后才会执行：
+```json
+{
+  "text": "……",
+  "deletions": [
+    { "pendingId": "3f2a…（32 位十六进制）", "targetName": "周报整理", "message": "⚠️ 删除操作需要您的确认：将删除「周报整理」。……" }
+  ]
+}
+```
+> 没有待确认删除时**不返回** `deletions` 字段。确认或取消请调用 `POST /api/ai/confirm-delete`，请求体为 `{ "pendingId": "…", "decision": "confirm" | "cancel" }`：服务端只接受枚举值、不解析自然语言；`pendingId` 不存在、已过期（5 分钟）或不属于当前用户时返回 404 `DELETE_CONFIRMATION_INVALID`；写入失败返回 409。成功返回 `{ "success": true, "message": "…" }`。待确认项保存在进程内，多副本部署需改造成持久化存储。
 
 ---
 
@@ -427,12 +453,25 @@ Content-Type: application/json
 
 ### 8.1 获取全量工作台数据与偏好配置
 - **请求方式**: `GET /api/user/data`
-- **响应内容**: 顶层包含 **5 个键** —— `categories`、`links`、`projects`、**`todos`** 以及全量 `config`（主题、壁纸、界面语言等跨端偏好）。
+- **响应内容**: 顶层包含 `user`、`revision`、`categories`、`links`、`projects`、`todos` 和 `config`。`todos` 包含本人及被指派任务，并附 `ownerId` / `isDelegated`。共享分类、链接附 `sourceId` / `ownerId` / `isSubscribed`，展示 ID 与个人数据隔离。
 
 > 注意包含 `todos`：按早期版本文档实现的脚本会漏掉待办数据。
 
 ### 8.2 批量保存或更新工作台数据
 - **请求方式**: `POST /api/user/data`
+- 请求包含 `categories`、`links`、`projects` 或 `todos` 数组时，必须附带最近一次 GET 返回的 `expectedRevision`。这些数组按完整快照替换，不能用过期数据覆盖其他页面的新内容。
+- 缺失或过期版本返回 `409` / `WORKSPACE_CONFLICT`，整个数据事务不写入；成功返回 `{ success: true, revision }`，下次保存使用新的版本。纯 `{ config: {...} }` 补丁无需版本。
+- 发生冲突应重新读取并让用户重试，不能把旧快照自动配上新版本重发。外部采集新增链接优先用 `POST /api/links`。
+- 个人 JSON 导入同样需要 `expectedRevision`，可附 `dataTransferAction: "import"`；共享条目不写入个人表，委托待办不作为本人任务导入。
+
+```json
+{
+  "expectedRevision": "GET 返回的 revision",
+  "links": []
+}
+```
+
+此请求仅清空个人链接，不会触发示例内容重建。
 
 ### 8.3 书签与分类接口
 `/api/links` 与 `/api/categories/team` 才是书签与分类的**真实读写端点**（详见 [§10.1](#101-书签与分类)）：
@@ -522,6 +561,7 @@ Content-Type: application/json
 | 方法 | 路径 | 说明 |
 | :--- | :--- | :--- |
 | `POST` | `/api/ai/summarize` | 传 `{ "url": "..." }`，服务端抓取网页并由 AI 生成摘要，响应形如 `{ notes, title, generated? }`（未配置 Key 时返回内置兜底笔记） |
+| `POST` | `/api/ai/confirm-delete` | 确认或取消 AI 发起的删除，传 `{ "pendingId": "…", "decision": "confirm" \| "cancel" }`；详见 §5.3 |
 
 ### 10.3 分享与订阅
 | 方法 | 路径 | 说明 |
@@ -532,7 +572,7 @@ Content-Type: application/json
 ### 10.4 系统与运维
 | 方法 | 路径 | 说明 |
 | :--- | :--- | :--- |
-| `GET` | `/api/healthz` | **完全公开、无需鉴权**：返回迁移版本、守护进程状态与 SQLite 数据库 / WAL 文件大小 |
+| `GET` | `/api/healthz` | **完全公开、无需鉴权**：轻量数据库读取，返回 status、db 与 time；失败为 503 |
 | `GET` | `/api/update-check` | 版本更新检测 |
 | `GET` | `/api/weather` | 天气数据 |
 | `GET` | `/api/favicon` | 登录后传入 `?url=` 抓取网站或图片图标，返回 `{ dataUrl, iconUrl }`；优先解析站点声明，再尝试根图标和公开图标服务，忽略非图片响应，全部失败返回 502 |
@@ -554,7 +594,7 @@ Content-Type: application/json
 
 ---
 
-*文档版本: 2.0 · 对应 Navelix v2.9.5 | Navelix 遵循**自定义许可证**（详见 [LICENSE](https://github.com/timorpic/Navelix/blob/main/LICENSE)）*
+*文档版本: 2.0 · 对应 Navelix v2.10.24 | Navelix 遵循**自定义许可证**（详见 [LICENSE](https://github.com/timorpic/Navelix/blob/main/LICENSE)）*
 
 
 ### 配置作用域与个人通知（Schema v16／v17）
@@ -589,3 +629,5 @@ Content-Type: application/json
 只接受 `zh-CN`、`en`，成功返回 `{ "language": "en" }` 并设置语言 Cookie。登录时同步保存当前账号的个人配置；未登录时仅保存当前浏览器的语言。写请求仍需通过 Origin / CSRF 校验，不接受指定其他用户 ID。非法语言返回 HTTP 400，`code` 为 `INVALID_LOCALE`。
 
 登录用户请求按账号语言返回展示文案，访客依次使用语言 Cookie、Accept-Language 和中文默认值。业务错误响应保留原有 `error`，新增 `message`（本地化展示文案）与 `code`（错误标识）；前端可优先展示 `message`，兼容仍仅提供 `error` 的代理／协议错误响应。不要依赖翻译后的文案判断业务分支。用户创建的任务、项目、笔记与名称保持原文。
+
+管理员深度诊断：`GET /api/admin/health`，需管理员身份；检查数据库完整性及写锁，返回迁移、守护进程与磁盘状态；全进程每分钟最多一次，超限返回 429 与 Retry-After。
